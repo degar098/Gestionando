@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch animation: the red folder. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#E5484D" android:pathData="M54,29.4h7.24v1.84h-7.24zM55.8,31.2h9.04v1.84h-9.04zM54,33h9.04v12.64h-9.04z"/>
+    <path android:fillColor="#FF9C9C" android:pathData="M54,31.2h1.84v1.84h-1.84z"/>
+    <path android:fillColor="#1B1B1F" android:pathData="M52.2,27.6h10.84v1.84h-10.84zM52.2,29.4h1.84v16.24h-1.84zM61.2,29.4h1.84v1.84h-1.84zM63,33h1.84v12.64h-1.84z"/>
+</vector>

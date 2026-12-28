@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch animation: the blue folder. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#2FA4D6" android:pathData="M64.8,31.2h3.64v14.44h-3.64zM68.4,33h1.84v12.64h-1.84z"/>
+    <path android:fillColor="#8ADAF2" android:pathData="M68.4,31.2h1.84v1.84h-1.84z"/>
+    <path android:fillColor="#1B1B1F" android:pathData="M61.2,29.4h9.04v1.84h-9.04zM63,31.2h1.84v14.44h-1.84zM70.2,31.2h1.84v14.44h-1.84z"/>
+</vector>

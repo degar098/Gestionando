@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch animation: the filing cabinet; it hides the bottom of what falls into it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#EA8C2E" android:pathData="M30.6,43.8h45.04v1.84h-45.04zM75.6,45.6h1.84v14.44h-1.84zM30.6,60h45.04v1.84h-45.04z"/>
+    <path android:fillColor="#B5651D" android:pathData="M75.6,43.8h1.84v1.84h-1.84zM75.6,60h1.84v1.84h-1.84z"/>
+    <path android:fillColor="#FFE68F" android:pathData="M30.6,45.6h45.04v1.84h-45.04zM30.6,47.4h1.84v10.84h-1.84z"/>
+    <path android:fillColor="#F6C445" android:pathData="M32.4,47.4h43.24v1.84h-43.24zM32.4,49.2h10.84v10.84h-10.84zM63,49.2h12.64v10.84h-12.64zM43.2,54.6h3.64v5.44h-3.64zM59.4,54.6h3.64v5.44h-3.64zM46.8,56.4h1.84v3.64h-1.84zM57.6,56.4h1.84v3.64h-1.84zM30.6,58.2h1.84v1.84h-1.84zM48.6,58.2h9.04v1.84h-9.04z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M45,51h14.44v1.84h-14.44zM45,69h14.44v1.84h-14.44z"/>
+    <path android:fillColor="#D4D4D8" android:pathData="M59.4,51h1.84v1.84h-1.84zM48.6,54.6h7.24v1.84h-7.24zM59.4,69h1.84v1.84h-1.84z"/>
+    <path android:fillColor="#A1A1AA" android:pathData="M55.8,54.6h1.84v1.84h-1.84z"/>
+    <path android:fillColor="#8ADAF2" android:pathData="M32.4,63.6h43.24v1.84h-43.24zM32.4,65.4h1.84v9.04h-1.84z"/>
+    <path android:fillColor="#2FA4D6" android:pathData="M34.2,65.4h39.64v1.84h-39.64zM34.2,67.2h9.04v7.24h-9.04zM63,67.2h10.84v7.24h-10.84zM43.2,72.6h19.84v1.84h-19.84z"/>
+    <path android:fillColor="#1C6EA4" android:pathData="M73.8,65.4h1.84v10.84h-1.84zM32.4,74.4h41.44v1.84h-41.44z"/>
+    <path android:fillColor="#1B1B1F" android:pathData="M30.6,42h46.84v1.84h-46.84zM28.8,43.8h1.84v18.04h-1.84zM77.4,43.8h1.84v18.04h-1.84zM43.2,49.2h19.84v1.84h-19.84zM43.2,51h1.84v3.64h-1.84zM61.2,51h1.84v3.64h-1.84zM45,52.8h16.24v1.84h-16.24zM46.8,54.6h1.84v1.84h-1.84zM57.6,54.6h1.84v1.84h-1.84zM48.6,56.4h9.04v1.84h-9.04zM30.6,61.8h46.84v1.84h-46.84zM30.6,63.6h1.84v14.44h-1.84zM75.6,63.6h1.84v14.44h-1.84zM43.2,67.2h19.84v1.84h-19.84zM43.2,69h1.84v3.64h-1.84zM61.2,69h1.84v3.64h-1.84zM45,70.8h16.24v1.84h-16.24zM32.4,76.2h43.24v1.84h-43.24zM34.2,78h3.64v1.84h-3.64zM70.2,78h3.64v1.84h-3.64z"/>
+</vector>

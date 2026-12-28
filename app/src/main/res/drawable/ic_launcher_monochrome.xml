@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon (Android 13+): silhouette of the cabinet; the system tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M41.4,27.6h7.24v1.84h-7.24zM52.2,27.6h10.84v5.44h-10.84zM39.6,29.4h1.84v3.64h-1.84zM48.6,29.4h3.64v1.84h-3.64zM63,29.4h7.24v1.84h-7.24zM37.8,31.2h1.84v1.84h-1.84zM63,31.2h1.84v14.44h-1.84zM70.2,31.2h1.84v14.44h-1.84zM36,33h1.84v12.64h-1.84zM30.6,42h5.44v3.64h-5.44zM37.8,42h25.24v3.64h-25.24zM64.8,42h5.44v3.64h-5.44zM72,42h5.44v3.64h-5.44zM28.8,43.8h1.84v18.04h-1.84zM77.4,43.8h1.84v18.04h-1.84zM75.6,45.6h1.84v32.44h-1.84zM43.2,49.2h19.84v1.84h-19.84zM43.2,51h1.84v3.64h-1.84zM61.2,51h1.84v3.64h-1.84zM45,52.8h16.24v1.84h-16.24zM46.8,54.6h1.84v1.84h-1.84zM55.8,54.6h3.64v1.84h-3.64zM48.6,56.4h9.04v1.84h-9.04zM30.6,60h45.04v3.64h-45.04zM30.6,63.6h1.84v14.44h-1.84zM73.8,65.4h1.84v12.64h-1.84zM43.2,67.2h19.84v1.84h-19.84zM43.2,69h1.84v3.64h-1.84zM61.2,69h1.84v3.64h-1.84zM45,70.8h16.24v1.84h-16.24zM32.4,74.4h41.44v3.64h-41.44zM34.2,78h3.64v1.84h-3.64zM70.2,78h3.64v1.84h-3.64z"/>
+</vector>

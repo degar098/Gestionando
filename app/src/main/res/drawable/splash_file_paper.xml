@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch animation: the sheet of paper. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M37.8,33h25.24v1.84h-25.24zM37.8,34.8h1.84v10.84h-1.84zM61.2,34.8h1.84v10.84h-1.84zM39.6,36.6h21.64v1.84h-21.64zM55.8,38.4h5.44v7.24h-5.44zM39.6,40.2h16.24v5.44h-16.24z"/>
+    <path android:fillColor="#D4D4D8" android:pathData="M39.6,34.8h21.64v1.84h-21.64zM39.6,38.4h16.24v1.84h-16.24z"/>
+    <path android:fillColor="#1B1B1F" android:pathData="M36,33h1.84v12.64h-1.84zM63,33h1.84v12.64h-1.84z"/>
+</vector>
