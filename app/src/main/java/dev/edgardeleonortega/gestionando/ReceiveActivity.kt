@@ -10,8 +10,8 @@ import dev.edgardeleonortega.gestionando.ui.receive.ReceiveScreen
 import dev.edgardeleonortega.gestionando.ui.theme.GestionandoTheme
 
 /**
- * "Share" from another app: choose a folder and save the files there. It stays open until they're
- * saved, because Android only lets us read them while this screen exists.
+ * Target of the "Share" menu. Has to stay open until everything is saved: the read permission
+ * for the shared files dies with this activity.
  */
 class ReceiveActivity : ComponentActivity() {
 

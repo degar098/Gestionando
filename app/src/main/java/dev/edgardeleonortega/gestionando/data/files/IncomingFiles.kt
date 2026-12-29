@@ -11,13 +11,13 @@ import dev.edgardeleonortega.gestionando.R
 import dev.edgardeleonortega.gestionando.i18n.tr
 import java.io.InputStream
 
-/** A file another app shared. [name] is already safe to use; [size] is -1 if unknown. */
+/** [size] is -1 if the other app doesn't say. */
 class IncomingFile(val name: String, val size: Long, val open: () -> InputStream?)
 
-/** Reads what comes with Android's "Share". Everything in it is untrusted. */
+/** Gets the files out of a share intent. Don't trust anything in it. */
 object IncomingFiles {
 
-    /** Empty if there's nothing that can be saved. Asks the other app, so not for the main thread. */
+    /** Queries the other app, so call it off the main thread. */
     fun from(context: Context, intent: Intent): List<IncomingFile> {
         val files = uris(intent).distinct().filter { isForeign(context, it) }.map { describe(context, it) }
         return files.ifEmpty { listOfNotNull(text(intent)) }
@@ -31,10 +31,10 @@ object IncomingFiles {
             else -> emptyList()
         }
     } catch (e: RuntimeException) {
-        emptyList() // malformed extras
+        emptyList() // broken extras
     }
 
-    /** Only content:// from other apps: a file:// path or our own provider could point at private data. */
+    /** Rejects file:// and our own provider, they could be used to read private files. */
     private fun isForeign(context: Context, uri: Uri): Boolean =
         uri.scheme == ContentResolver.SCHEME_CONTENT &&
             uri.authority.orEmpty().substringAfterLast('@') != "${context.packageName}.files"
@@ -53,7 +53,7 @@ object IncomingFiles {
                 }
             }
         } catch (e: Exception) {
-            // Name and size are optional; opening it is what counts.
+            // Not a problem, we have defaults for both.
         }
         val type = try {
             resolver.getType(uri)
@@ -67,7 +67,7 @@ object IncomingFiles {
         return IncomingFile(safe, size) { resolver.openInputStream(uri) }
     }
 
-    /** Plain text (a link, a selection) is saved as a .txt. */
+    /** Shared text or links become a .txt. */
     private fun text(intent: Intent): IncomingFile? {
         if (intent.action != Intent.ACTION_SEND) return null
         val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.takeIf { it.isNotBlank() } ?: return null

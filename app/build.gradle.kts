@@ -1,9 +1,7 @@
 import java.util.Properties
 
-// Release signing comes from keystore.properties in the project root (never committed, see
-// .gitignore): storeFile, storePassword, keyAlias, keyPassword. Without it, release builds use the
-// debug key: good for trying the optimized build on a phone (it installs over the debug app and
-// keeps its data), never for Play, which rejects debug-signed uploads.
+// keystore.properties isn't in the repo. Without it release builds use the debug key, which is
+// enough to test R8 on a phone but not to upload to Play.
 val keystoreProperties = Properties().apply {
     val file = rootProject.file("keystore.properties")
     if (file.exists()) file.inputStream().use { load(it) }
@@ -43,7 +41,6 @@ android {
 
     buildTypes {
         release {
-            // R8: removes unused code, shortens names and optimizes; then unused resources go.
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
@@ -60,8 +57,7 @@ android {
     buildFeatures {
         compose = true
     }
-    // Only the app's 7 languages: libraries bring translations for dozens more that would never
-    // show.
+    // Drops the translations that come with the libraries.
     androidResources {
         localeFilters += listOf("es", "en", "de", "fr", "it", "ja", "zh-rCN")
     }
@@ -83,13 +79,11 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-    // Navigation and ViewModel
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
-    // Launch screen (backport of the Android 12 splash screen)
     implementation(libs.androidx.core.splashscreen)
-    // RAR, 7z, TAR... and zips with a password
+    // RAR, 7z, TAR and encrypted zips
     implementation(libs.libarchive)
 }

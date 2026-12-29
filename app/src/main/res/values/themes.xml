@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The window background matches the app's palette, so nothing flashes white before Compose draws. -->
+    <!-- Avoids a white flash before Compose draws -->
     <style name="Theme.Gestionando" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/app_background</item>
     </style>
 
-    <!-- Launch screen: just the background (dark at night); the app then plays its icon animation. -->
+    <!-- Only the background, StartupAnimation does the rest -->
     <style name="Theme.Gestionando.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/app_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>

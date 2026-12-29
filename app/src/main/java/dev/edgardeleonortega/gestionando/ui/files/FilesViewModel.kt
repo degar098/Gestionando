@@ -27,7 +27,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 data class FilesUiState(
-    /** null = home (volumes, categories, favorites). */
+    /** null on the home screen. */
     val currentDir: File? = null,
     val items: List<FileItem> = emptyList(),
     val loading: Boolean = false,
@@ -58,7 +58,7 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
     )
     val state: StateFlow<FilesUiState> = _state.asStateFlow()
 
-    /** Where each folder was scrolled to (first item, offset), to come back to the same spot. */
+    /** Scroll position (item, offset) of each folder. */
     val scrollPositions = HashMap<String, Pair<Int, Int>>()
 
     private var loadJob: Job? = null
@@ -67,7 +67,7 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
         refresh()
         viewModelScope.launch {
             container.changes.collectLatest {
-                delay(CHANGES_SETTLE_MS) // they come in bursts
+                delay(CHANGES_SETTLE_MS) // changes come in bursts
                 reload()
             }
         }
@@ -79,7 +79,6 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
-        // Another screen (storage analysis, search...) asks to open a folder.
         viewModelScope.launch {
             container.fileBrowserRequests.collect { folder ->
                 if (folder != null) {
@@ -90,7 +89,7 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Called on resume: an SD card may have come or gone, or another app changed something. */
+    /** Called on resume, files may have changed from another app. */
     fun refresh() {
         val context = getApplication<Application>()
         _state.update { it.copy(volumes = StorageAccess.volumes(context), shortcuts = StorageAccess.shortcuts()) }
@@ -107,11 +106,9 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
         _state.update { it.copy(currentDir = null, items = emptyList(), selection = emptySet(), loading = false, error = null) }
     }
 
-    /** Goes up one folder, or home from a volume root. */
     fun goUp() {
         val s = _state.value
         val dir = s.currentDir ?: return
-        // Going up starts the folder left behind from the top next time.
         scrollPositions.remove(dir.absolutePath)
         val parent = dir.parentFile
         if (parent == null || dir.absolutePath == s.currentVolume?.root?.absolutePath || s.currentVolume == null) goHome() else open(parent)
@@ -119,7 +116,7 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
 
     fun reload() {
         val dir = _state.value.currentDir ?: run {
-            // Home only needs the free space refreshed.
+            // The home only shows free space.
             val context = getApplication<Application>()
             _state.update { it.copy(volumes = StorageAccess.volumes(context)) }
             return
@@ -140,7 +137,6 @@ class FilesViewModel(application: Application) : AndroidViewModel(application) {
                             items = items,
                             loading = false,
                             error = null,
-                            // Drop selected items that no longer exist.
                             selection = current.selection.filterTo(HashSet()) { it in paths },
                         )
                     },

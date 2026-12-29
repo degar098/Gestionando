@@ -41,7 +41,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import dev.edgardeleonortega.gestionando.ui.icons.PixelIcon as Icon
 
-/** Preview when possible, otherwise a type icon. [modifier] sets the size; 44 dp by default. */
 @Composable
 fun FileThumbnail(item: FileItem, modifier: Modifier = Modifier.size(44.dp), iconSize: Dp = 26.dp) {
     val box = modifier.clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)
@@ -63,7 +62,6 @@ fun FileThumbnail(item: FileItem, modifier: Modifier = Modifier.size(44.dp), ico
     }
 }
 
-/** By format when there's an icon for it (PDF, Word, comics...), otherwise by category. */
 private fun FileItem.icon(): ImageVector = when (extension) {
     "pdf" -> PixelIcons.FormatPdf
     "epub", "mobi", "azw3" -> PixelIcons.FormatEpub
@@ -88,14 +86,13 @@ fun FileCategory.icon(): ImageVector = when (this) {
     FileCategory.OTHER -> PixelIcons.File
 }
 
-/** Photo, video, PDF and APK icon previews, cached in memory. */
 private object Thumbnails {
     private const val SIZE_PX = 256
     private val cache = object : LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
     }
 
-    /** A few at a time, so scrolling fast through a big folder stays smooth. */
+    /** Limits how many load at once, to keep scrolling smooth in big folders. */
     private val loads = Semaphore(permits = 4)
 
     fun supports(item: FileItem): Boolean =
@@ -105,7 +102,6 @@ private object Thumbnails {
 
     fun cached(item: FileItem): ImageBitmap? = cache.get(key(item))
 
-    /** Cancelled while waiting if the item scrolls away. */
     suspend fun load(context: Context, item: FileItem): ImageBitmap? = loads.withPermit {
         withContext(Dispatchers.IO) {
             val bitmap = try {
@@ -124,7 +120,7 @@ private object Thumbnails {
         }
     }
 
-    /** First page, on white (PDF pages are transparent). */
+    /** PDF pages are transparent, so paint them white first. */
     private fun pdf(file: File): Bitmap? =
         ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
             PdfRenderer(descriptor).use { renderer ->

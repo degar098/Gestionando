@@ -10,16 +10,11 @@ import me.zhanghai.android.libarchive.ArchiveEntry
 import me.zhanghai.android.libarchive.ArchiveException
 import java.io.File
 
-/** One item inside an archive, for the preview. */
 data class ArchiveItem(val path: String, val isDirectory: Boolean, val size: Long, val encrypted: Boolean)
 
-/** [truncated]: there were more entries than the preview shows. */
 data class ArchiveListing(val items: List<ArchiveItem>, val truncated: Boolean)
 
-/**
- * RAR, 7z, TAR, GZ and friends via libarchive, plus password-protected zips. Regular zips go
- * through [FileOps.unzip].
- */
+/** Everything libarchive can read, plus zips with a password. Normal zips use [FileOps.unzip]. */
 object ArchiveExtractor {
 
     private const val BUFFER_SIZE = 256 * 1024
@@ -27,7 +22,7 @@ object ArchiveExtractor {
 
     private fun isZip(archive: File) = archive.extension.equals("zip", ignoreCase = true)
 
-    /** Reads only the headers; nothing is written. */
+    /** Headers only, nothing gets extracted. */
     suspend fun list(archive: File): ArchiveListing {
         val items = mutableListOf<ArchiveItem>()
         var truncated = false
@@ -52,7 +47,7 @@ object ArchiveExtractor {
     }
 
     suspend fun extract(archive: File, destination: File, password: String?, onProgress: ProgressListener) {
-        val totalBytes = archive.length() // approximate: progress compares it with the bytes written
+        val totalBytes = archive.length() // not exact, but good enough for the progress bar
         val base = destination.canonicalPath
         var items = 0
         var written = 0L
@@ -67,7 +62,7 @@ object ArchiveExtractor {
                 if (path != base && !path.startsWith(base + File.separator)) {
                     throw FileOperationException(tr(R.string.err_archive_bad_paths))
                 }
-                // libarchive only decrypts zips.
+                // libarchive can't decrypt RAR or 7z
                 if (ArchiveEntry.isEncrypted(entry)) {
                     if (!isZip(archive)) throw FileOperationException(tr(R.string.err_archive_password))
                     if (password.isNullOrEmpty()) throw PasswordRequiredException(wrong = false)
@@ -77,14 +72,14 @@ object ArchiveExtractor {
                     ArchiveEntry.AE_IFREG -> {
                         out.parentFile?.mkdirs()
                         onProgress(Progress(written.coerceAtMost(totalBytes), totalBytes, items, 0, out.name))
-                        // One call per entry: progress and cancellation move file by file.
+                        // Progress only moves per entry, readDataIntoFd is a single call.
                         ArchiveData.writeTo(handle, out)
                         written += out.length()
                         val mtime = ArchiveEntry.mtime(entry)
                         if (mtime > 0) out.setLastModified(mtime * 1000)
                         items++
                     }
-                    else -> Unit // links and special files are skipped
+                    else -> Unit // symlinks and so on
                 }
             }
         }
@@ -94,7 +89,6 @@ object ArchiveExtractor {
     private fun nameOf(entry: Long): String? =
         ArchiveEntry.pathnameUtf8(entry) ?: ArchiveEntry.pathname(entry)?.toString(Charsets.UTF_8)
 
-    /** Opens the archive for [block], turning libarchive errors into messages for the user. */
     private suspend fun read(archive: File, password: String?, block: suspend (handle: Long) -> Unit) {
         ParcelFileDescriptor.open(archive, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
             val handle = Archive.readNew()

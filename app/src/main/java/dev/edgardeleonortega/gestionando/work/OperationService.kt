@@ -30,9 +30,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * Keeps the app alive, with a progress notification, while a long operation runs: without it
- * Android can close the app halfway through a big copy when the user switches to another one.
- * The work itself stays in FileOperationsManager; this only follows it.
+ * Foreground service so Android doesn't kill the app in the middle of a big copy. It only shows the
+ * progress, the work is done by FileOperationsManager.
  */
 class OperationService : Service() {
 
@@ -43,7 +42,7 @@ class OperationService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val operations = (application as GestionandoApp).container.fileOperations
-        // Always first: Android requires it right after starting, even if the work already ended.
+        // Must be called right away or Android crashes the app.
         val type = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(operations.state.value), type)
         if (intent?.action == ACTION_CANCEL) operations.cancel()
@@ -55,7 +54,7 @@ class OperationService : Service() {
                         stop()
                     } else {
                         getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification(state))
-                        delay(UPDATE_EVERY_MS) // StateFlow skips what happens meanwhile
+                        delay(UPDATE_EVERY_MS) // limits how often the notification updates
                     }
                 }
             }
@@ -63,7 +62,7 @@ class OperationService : Service() {
         return START_NOT_STICKY
     }
 
-    /** Android 15+ limits this kind of service to 6 hours a day; the operation goes on without it. */
+    /** Android 15 stops dataSync services after 6 hours. The operation keeps running. */
     override fun onTimeout(startId: Int, fgsType: Int) = stop()
 
     override fun onDestroy() {
@@ -104,10 +103,9 @@ class OperationService : Service() {
         private const val ACTION_CANCEL = "dev.edgardeleonortega.gestionando.action.CANCEL"
         private const val UPDATE_EVERY_MS = 500L
 
-        /** Quick operations end before this and never show a notification. */
+        /** Fast operations don't need a notification. */
         private const val START_AFTER_MS = 1000L
 
-        /** Called once, when the app starts. */
         fun watch(context: Context, container: AppContainer) {
             container.applicationScope.launch {
                 container.fileOperations.state.map { it != null }.distinctUntilChanged().collectLatest { running ->
@@ -119,13 +117,13 @@ class OperationService : Service() {
         }
 
         private fun start(context: Context) {
-            // Again each time, so its name follows the app's language.
+            // Recreated every time to update its name if the language changed.
             val channel = NotificationChannel(CHANNEL_ID, tr(R.string.channel_operations), NotificationManager.IMPORTANCE_LOW)
             context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
             try {
                 ContextCompat.startForegroundService(context, Intent(context, OperationService::class.java))
             } catch (e: IllegalStateException) {
-                // Not allowed if the app went to the background in that second; the work continues.
+                // The app went to the background too soon. Not critical, the copy continues.
                 Log.w(TAG, "Couldn't start the progress notification", e)
             }
         }

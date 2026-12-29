@@ -48,11 +48,10 @@ sealed interface ReceiveState {
     data class Choosing(val files: List<IncomingFile>) : ReceiveState
     data object Saving : ReceiveState
 
-    /** Show the message and close. */
     data class Finished(val message: String) : ReceiveState
 }
 
-/** Keeps the files and the state when the screen rotates. */
+/** A ViewModel so the files survive rotation. */
 class ReceiveViewModel(application: Application) : AndroidViewModel(application) {
     private val container = (application as GestionandoApp).container
     val operations = container.fileOperations
@@ -79,7 +78,7 @@ class ReceiveViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** False if another operation is running; the folder can be chosen again when it ends. */
+    /** Returns false if something else is still running. */
     fun save(files: List<IncomingFile>, folder: File): Boolean {
         if (!operations.save(files, folder)) return false
         _state.value = ReceiveState.Saving
@@ -119,7 +118,7 @@ fun ReceiveScreen(intent: Intent, onClose: () -> Unit, viewModel: ReceiveViewMod
                     },
                 )
                 ReceiveState.Saving -> {
-                    // Closing now would cut off the files; "Cancel" is the way out.
+                    // Leaving now would lose access to the files being saved.
                     BackHandler {}
                     operation?.let { OperationBanner(it, onCancel = viewModel.operations::cancel, atBottomEdge = false) }
                 }

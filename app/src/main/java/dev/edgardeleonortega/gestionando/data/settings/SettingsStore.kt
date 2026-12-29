@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 
-/** App settings in SharedPreferences, to avoid another dependency. */
 class SettingsStore(context: Context) {
 
     private val prefs = context.applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -32,7 +31,6 @@ class SettingsStore(context: Context) {
 
     private val _showHidden = MutableStateFlow(prefs.getBoolean(KEY_SHOW_HIDDEN, false))
 
-    /** Dot files and folders. */
     val showHidden: StateFlow<Boolean> = _showHidden.asStateFlow()
 
     fun setShowHidden(show: Boolean) {
@@ -42,7 +40,6 @@ class SettingsStore(context: Context) {
 
     private val _gridView = MutableStateFlow(prefs.getBoolean(KEY_GRID, false))
 
-    /** true = grid with big previews, false = list. */
     val gridView: StateFlow<Boolean> = _gridView.asStateFlow()
 
     fun setGridView(grid: Boolean) {
@@ -54,7 +51,6 @@ class SettingsStore(context: Context) {
         prefs.getString(KEY_FAVORITES, null)?.split('\n')?.filter { it.isNotEmpty() }.orEmpty(),
     )
 
-    /** Paths of the folders pinned to the home, in the order they were added. */
     val favorites: StateFlow<List<String>> = _favorites.asStateFlow()
 
     fun setFavorite(folder: File, favorite: Boolean) {
@@ -62,7 +58,7 @@ class SettingsStore(context: Context) {
         saveFavorites(if (favorite) (_favorites.value + path).distinct() else _favorites.value - path)
     }
 
-    /** Keeps favorites working after renaming [old] or a folder above them. */
+    /** Updates favorites when a folder (or one of its parents) is renamed. */
     fun onRenamed(old: File, new: File) {
         val from = old.absolutePath
         val updated = _favorites.value.map { path ->
@@ -76,7 +72,7 @@ class SettingsStore(context: Context) {
         _favorites.value = paths
     }
 
-    /** Android's notification permission is asked for once, with the first long operation. */
+    /** We only ask for notifications once. */
     var askedNotifications: Boolean
         get() = prefs.getBoolean(KEY_ASKED_NOTIFICATIONS, false)
         set(value) = prefs.edit { putBoolean(KEY_ASKED_NOTIFICATIONS, value) }

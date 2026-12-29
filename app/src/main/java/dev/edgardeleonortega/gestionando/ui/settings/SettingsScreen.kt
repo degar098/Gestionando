@@ -143,7 +143,7 @@ private fun FontDialog(current: UiFont, onDismiss: () -> Unit, onSelect: (UiFont
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(selected = font == current, onClick = null)
-                        // Each option is rendered in its own font as a preview.
+                        // preview each font with its own name
                         Text(
                             font.label(),
                             modifier = Modifier.padding(start = 12.dp),
@@ -185,7 +185,6 @@ private fun LanguageDialog(current: AppLanguage, onDismiss: () -> Unit, onSelect
     )
 }
 
-/** Each language in its own name; the system option says which one it is. */
 private fun AppLanguage.displayName(): String =
     if (this == AppLanguage.SYSTEM) {
         val system = AppLocale.systemLocale()

@@ -27,7 +27,6 @@ data class StorageVolumeInfo(
 
 object StorageAccess {
 
-    /** Android 11+: "All files access". Android 8-10: the regular storage permission. */
     fun hasAllFilesAccess(context: Context): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             Environment.isExternalStorageManager()
@@ -36,7 +35,7 @@ object StorageAccess {
                 PackageManager.PERMISSION_GRANTED
         }
 
-    /** Android 11+ grants it in Settings; older versions use the normal dialog. */
+    /** On Android 11+ this has to be enabled from Settings. */
     val usesSettingsScreen: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
     fun settingsIntent(context: Context): Intent {
@@ -51,12 +50,11 @@ object StorageAccess {
 
     const val LEGACY_PERMISSION = Manifest.permission.WRITE_EXTERNAL_STORAGE
 
-    /** Internal storage plus mounted SD cards. */
     fun volumes(context: Context): List<StorageVolumeInfo> {
         val storageManager = context.getSystemService(StorageManager::class.java)
         val primary = Environment.getExternalStorageDirectory()
-        // getExternalFilesDirs returns one dir per volume (.../Android/data/<app>/files);
-        // the root is everything before "/Android/".
+        // There's no direct way to get the SD card root, so take it from
+        // .../Android/data/<app>/files
         val roots = context.getExternalFilesDirs(null).filterNotNull()
             .mapNotNull { dir -> dir.absolutePath.substringBefore("/Android/").takeIf { it.isNotEmpty() }?.let(::File) }
             .ifEmpty { listOf(primary) }
@@ -77,7 +75,6 @@ object StorageAccess {
 
     fun volumeRoots(context: Context): List<File> = volumes(context).map { it.root }
 
-    /** Common internal folders for the quick-access tiles. */
     fun shortcuts(): List<Pair<String, File>> {
         val root = Environment.getExternalStorageDirectory()
         return listOf(

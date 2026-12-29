@@ -61,7 +61,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import dev.edgardeleonortega.gestionando.ui.icons.PixelIcon as Icon
 
-/** One at a time. */
 sealed interface FileDialog {
     data class Rename(val item: FileItem) : FileDialog
     data class ConfirmTrash(val items: List<FileItem>) : FileDialog
@@ -74,16 +73,12 @@ sealed interface FileDialog {
     data class Conflicts(val files: List<File>, val cut: Boolean, val destination: File, val count: Int) : FileDialog
 }
 
-/**
- * What can be done with files, the same in every list (folders, categories, recents, search).
- * Goes with [SelectionTopBar] and [FileActionDialogs].
- */
+/** Actions shared by every file list. Use it with [SelectionTopBar] and [FileActionDialogs]. */
 class FileActions(private val context: Context, val container: AppContainer) {
     var dialog by mutableStateOf<FileDialog?>(null)
 
     private val operations = container.fileOperations
 
-    /** For files; each screen opens folders its own way. */
     fun open(item: FileItem) {
         if (item.category == FileCategory.ARCHIVE) dialog = FileDialog.ArchiveOptions(item) else openWith(item, choose = false)
     }
@@ -102,7 +97,7 @@ class FileActions(private val context: Context, val container: AppContainer) {
         container.message(tr(R.string.paste_hint))
     }
 
-    /** Asks first if something with the same name is already there. Returns true if it started. */
+    /** Returns false if it has to ask about name conflicts first. */
     fun transfer(files: List<File>, destination: File, cut: Boolean): Boolean {
         val conflicts = FileOps.conflicts(files, destination)
         if (conflicts.isEmpty()) return transfer(files, destination, cut, ConflictPolicy.KEEP_BOTH)
@@ -125,14 +120,14 @@ class FileActions(private val context: Context, val container: AppContainer) {
 
     fun extract(item: FileItem, here: Boolean) = operations.extract(item.file, here)
 
-    /** Returns the error, or null on success. */
+    /** Returns the error, if any. */
     fun rename(item: FileItem, newName: String): String? = attempt {
         val renamed = FileOps.rename(item.file, newName)
         container.settings.onRenamed(item.file, renamed)
         container.notifyChanged(listOf(item.file, renamed))
     }
 
-    /** Returns the error, or null on success. */
+    /** Returns the error, if any. */
     fun createFolder(parent: File, name: String): String? = attempt {
         container.notifyChanged(listOf(FileOps.createFolder(parent, name)))
     }
@@ -153,7 +148,6 @@ fun rememberFileActions(): FileActions {
     return remember(context) { FileActions(context, context.appContainer()) }
 }
 
-/** [onShowInFolder] only where the list isn't a folder. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SelectionTopBar(
@@ -228,7 +222,7 @@ fun SelectionTopBar(
     )
 }
 
-/** [onDone]: something started or changed, so the selection no longer makes sense. */
+/** [onDone] should clear the selection. */
 @Composable
 fun FileActionDialogs(actions: FileActions, onDone: () -> Unit) {
     fun close() {
@@ -255,7 +249,7 @@ fun FileActionDialogs(actions: FileActions, onDone: () -> Unit) {
             suffix = ".zip",
             onDismiss = ::close,
             onConfirm = { name ->
-                // Checked without the suffix, so an empty name isn't accepted as ".zip".
+                // validate before adding .zip, or an empty name would pass
                 val error = FileOps.validateName(name) ?: FileOps.validateName("$name.zip")
                 if (error == null) finish(actions.compress(d.items, d.destination, name))
                 error
@@ -303,11 +297,11 @@ fun FileActionDialogs(actions: FileActions, onDone: () -> Unit) {
         is FileDialog.PickDestination -> FolderPickerDialog(
             sources = d.files,
             cut = d.cut,
-            start = null, // always start at the root
+            start = null,
             showHidden = actions.container.settings.showHidden.value,
             onDismiss = ::close,
             onPick = { destination ->
-                close() // before transfer(), which may open the conflicts dialog
+                close() // must go first, transfer() can open another dialog
                 if (actions.transfer(d.files, destination, d.cut)) onDone()
             },
         )
@@ -351,7 +345,7 @@ private fun ConflictDialog(count: Int, onDismiss: () -> Unit, onChoose: (Conflic
 @Composable
 private fun ArchiveContentsDialog(item: FileItem, onDismiss: () -> Unit, onExtract: () -> Unit) {
     val context = LocalContext.current
-    // null while reading.
+    // null while loading
     val result by produceState<Result<ArchiveListing>?>(null, item.path) {
         value = withContext(Dispatchers.IO) { runCatching { ArchiveExtractor.list(item.file) } }
     }
@@ -366,7 +360,7 @@ private fun ArchiveContentsDialog(item: FileItem, onDismiss: () -> Unit, onExtra
                     listing == null -> Text(result?.exceptionOrNull()?.message ?: tr(R.string.err_could_not_complete))
                     listing.items.isEmpty() -> Text(tr(R.string.folder_empty))
                     else -> LazyColumn(Modifier.heightIn(max = 380.dp)) {
-                        // Index keys: some archives repeat a path.
+                        // paths can be repeated in some archives
                         items(listing.items) { entry ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 val category = if (entry.isDirectory) FileCategory.FOLDER else FileCategory.of(entry.path)
@@ -398,7 +392,6 @@ private fun ArchiveContentsDialog(item: FileItem, onDismiss: () -> Unit, onExtra
 @Composable
 private fun DetailsDialog(items: List<FileItem>, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    // Folders are walked in full.
     val totals by produceState<Pair<Long, Int>?>(null, items) {
         value = withContext(Dispatchers.IO) { runCatching { FileOps.measure(items.map { it.file }) }.getOrNull() }
     }

@@ -80,7 +80,7 @@ data class StorageUiState(
     val scannedFiles: Int = 0,
     val scanningFolder: String = "",
     val report: StorageReport? = null,
-    /** Trashed from this screen, hidden from the list. */
+    /** Already sent to the trash from here. */
     val removed: Set<String> = emptySet(),
 )
 
@@ -127,7 +127,6 @@ class StorageViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    /** The Files tab picks the request up when it comes back. */
     fun openInFiles(folder: File) {
         container.fileBrowserRequests.value = folder
     }
@@ -138,7 +137,7 @@ class StorageViewModel(application: Application) : AndroidViewModel(application)
 }
 
 private val CATEGORY_COLORS = mapOf(
-    // Same colors as the pixel icons.
+    // same colors as the icons
     FileCategory.IMAGE to Color(0xFF3DB05C),
     FileCategory.VIDEO to Color(0xFFE5484D),
     FileCategory.AUDIO to Color(0xFFB077F2),
@@ -267,7 +266,6 @@ private fun UsageSummary(report: StorageReport) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(12.dp))
-        // Each category proportional to its size, free space at the end.
         Row(Modifier.fillMaxWidth().height(18.dp).clip(RoundedCornerShape(9.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
             val total = report.totalBytes.coerceAtLeast(1)
             segments.forEach { (seg, _) ->

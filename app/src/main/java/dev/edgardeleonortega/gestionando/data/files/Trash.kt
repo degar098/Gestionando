@@ -16,23 +16,21 @@ data class TrashItem(
     val deletedAt: Long,
     val isDirectory: Boolean,
     val size: Long,
-    /** Current location inside the trash. */
+    /** Where it is now, inside the trash. */
     val stored: File,
     val volumeRoot: File,
 )
 
 /**
- * App trash. Each volume (internal, SD card) has its own at its root, so trashing is a rename:
- * instant no matter the size.
+ * Each volume has its own trash folder so that deleting is just a rename.
  *
- * Layout: <root>/.GestionandoPapelera/files/<id> and .../info/<id>.info (original path, date).
+ * .GestionandoPapelera/files/<id>
+ * .GestionandoPapelera/info/<id>.info (original path and date)
  */
 class Trash(private val volumeRoots: () -> List<File>) {
 
-    /** So the file manager can hide them. */
     fun trashDirs(): Set<String> = volumeRoots().map { File(it, DIR_NAME).absolutePath }.toSet()
 
-    /** Picks the longest matching root. */
     fun volumeOf(file: File): File? {
         val path = file.absolutePath
         return volumeRoots()
@@ -60,11 +58,11 @@ class Trash(private val volumeRoots: () -> List<File>) {
         val stored = File(filesDir, id)
         val size = if (file.isDirectory) file.walkTopDown().filter { it.isFile }.sumOf { it.length() } else file.length()
 
-        // Info file first: if something fails halfway, the original path isn't lost.
+        // Write the info first, otherwise a crash here would lose the original path.
         val info = File(infoDir, "$id$INFO_EXT")
         writeInfo(info, file.absolutePath, System.currentTimeMillis(), file.isDirectory, size)
         if (!file.renameTo(stored)) {
-            // Different filesystem (rare on the same volume): copy and delete.
+            // Shouldn't happen inside the same volume, but just in case.
             try {
                 FileOps.transfer(listOf(file), filesDir, move = true, policy = ConflictPolicy.KEEP_BOTH) {}
                 val copied = File(filesDir, file.name)
@@ -85,7 +83,7 @@ class Trash(private val volumeRoots: () -> List<File>) {
             val id = infoFile.name.removeSuffix(INFO_EXT)
             val stored = File(filesDir, id)
             if (!stored.exists()) {
-                infoFile.delete() // orphaned info file
+                infoFile.delete() // the file is gone, clean up
                 return@mapNotNull null
             }
             val props = readInfo(infoFile) ?: return@mapNotNull null
@@ -103,7 +101,7 @@ class Trash(private val volumeRoots: () -> List<File>) {
         }
     }.sortedByDescending { it.deletedAt }
 
-    /** Returns where each item ended up (renamed if the spot is taken). */
+    /** Returns the final location of each file, it may have been renamed. */
     suspend fun restore(items: List<TrashItem>, onProgress: ProgressListener): List<File> {
         val restored = mutableListOf<File>()
         items.forEachIndexed { index, item ->
@@ -111,8 +109,8 @@ class Trash(private val volumeRoots: () -> List<File>) {
             onProgress(Progress(0, 0, index, items.size, item.name))
             val original = File(item.originalPath)
             val parent = original.parentFile ?: throw FileOperationException(tr(R.string.err_bad_original_path))
-            // The .info file lives in shared storage, so any app with storage access can edit it.
-            // Only restore back onto the volume the item came from, never outside it or into the trash.
+            // Other apps can edit the .info files, so don't trust the path:
+            // it must stay in the same volume and out of the trash.
             if (!isRestorableTo(parent, item.volumeRoot)) throw FileOperationException(tr(R.string.err_bad_original_path))
             if (!parent.exists() && !parent.mkdirs()) {
                 throw FileOperationException(tr(R.string.err_recreate_folder, parent.name))
@@ -139,7 +137,6 @@ class Trash(private val volumeRoots: () -> List<File>) {
 
     suspend fun empty(onProgress: ProgressListener) = delete(list(), onProgress)
 
-    /** Returns how many items were deleted. */
     fun purgeOlderThan(days: Int, now: Long = System.currentTimeMillis()): Int {
         val limit = now - TimeUnit.DAYS.toMillis(days.toLong())
         var count = 0
@@ -162,7 +159,7 @@ class Trash(private val volumeRoots: () -> List<File>) {
         val info = File(root, INFO_DIR)
         if (!files.isDirectory && !files.mkdirs()) throw FileOperationException(tr(R.string.err_create_trash))
         if (!info.isDirectory && !info.mkdirs()) throw FileOperationException(tr(R.string.err_create_trash))
-        // Keeps galleries and players from showing trashed files.
+        // Hides the trash from the gallery and music players.
         File(root, ".nomedia").let { if (!it.exists()) runCatching { it.createNewFile() } }
         return files to info
     }

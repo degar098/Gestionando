@@ -237,7 +237,7 @@ fun TrashScreen(onBack: () -> Unit, viewModel: TrashViewModel = viewModel(factor
     }
 }
 
-/** Where a trashed item goes back to, e.g. "Internal storage › Manga › Berserk". */
+/** e.g. "Internal storage › Manga › Berserk" */
 private fun restoreLocation(context: Context, item: TrashItem): String {
     val volume = StorageAccess.volumes(context).firstOrNull { it.root == item.volumeRoot }?.name ?: item.volumeRoot.name
     val folders = File(item.originalPath).parentFile?.relativeToOrNull(item.volumeRoot)?.invariantSeparatorsPath.orEmpty()

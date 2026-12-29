@@ -58,13 +58,12 @@ data class FileListState(
     val loading: Boolean = true,
     val items: List<FileItem> = emptyList(),
     val selection: Set<String> = emptySet(),
-    /** Newest first, the usual thing to look for in a category. */
     val sort: SortOrder = SortOrder(SortField.DATE, ascending = false),
 ) {
     val selectedItems: List<FileItem> get() = items.filter { it.path in selection }
 }
 
-/** [category] null = recent files. */
+/** [category] is null for recents. */
 class FileListViewModel(application: Application, private val category: FileCategory?) : AndroidViewModel(application) {
     private val container = (application as GestionandoApp).container
 
@@ -82,7 +81,7 @@ class FileListViewModel(application: Application, private val category: FileCate
         }
     }
 
-    /** Called on resume too: other apps add files all the time. */
+    /** Also called on resume. */
     fun load() {
         job?.cancel()
         job = viewModelScope.launch {
@@ -122,7 +121,7 @@ class FileListViewModel(application: Application, private val category: FileCate
     }
 }
 
-/** All files of a [category], or the recent ones (null). [onBack] null = it's a tab. */
+/** [category] is null for recents, and [onBack] is null when it's a tab. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FileListScreen(

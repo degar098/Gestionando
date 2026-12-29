@@ -10,7 +10,7 @@ data class FileItem(
     val isDirectory: Boolean,
     val size: Long,
     val lastModified: Long,
-    /** Folders only; -1 if it couldn't be read. */
+    /** -1 if the folder couldn't be read. */
     val childCount: Int,
     val hidden: Boolean,
 ) {
@@ -50,7 +50,7 @@ data class SortOrder(val field: SortField = SortField.NAME, val ascending: Boole
     }
 }
 
-/** "Vol 2" before "Vol 10", ignoring case and accents. */
+/** Sorts "Vol 2" before "Vol 10". */
 object NaturalOrder : Comparator<String> {
     private val collator = java.text.Collator.getInstance().apply { strength = java.text.Collator.PRIMARY }
 
@@ -117,7 +117,6 @@ enum class FileCategory(private val labelRes: Int) {
     }
 }
 
-/** What to do when the destination already has an item with the same name. */
 enum class ConflictPolicy { REPLACE, SKIP, KEEP_BOTH }
 
 data class Progress(
@@ -137,9 +136,8 @@ data class Progress(
 
 typealias ProgressListener = (Progress) -> Unit
 
-/** The message is ready to show to the user. */
+/** [message] is shown to the user as is. */
 open class FileOperationException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
-/** The archive needs a password, or the one given was [wrong]. */
 class PasswordRequiredException(val wrong: Boolean) :
     FileOperationException(tr(if (wrong) R.string.err_wrong_password else R.string.err_zip_password))

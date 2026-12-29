@@ -87,6 +87,8 @@ app/src/main/java/dev/edgardeleonortega/gestionando/
 1. Clone the repository and open it in a recent version of Android Studio (AGP 9 needs JDK 17 or newer).
 2. Let Gradle sync, then run the `app` configuration on a device or emulator with Android 8.0 or newer.
 
+Unit tests cover the file operations, extraction, trash, search and duplicate finder. They run without a device: `./gradlew testDebugUnitTest`.
+
 Release builds are signed with the key described in a `keystore.properties` file in the project root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), which is never committed. Without it they use the debug key.
 
 ## Permissions

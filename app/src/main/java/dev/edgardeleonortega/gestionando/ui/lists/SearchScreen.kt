@@ -74,10 +74,9 @@ import dev.edgardeleonortega.gestionando.ui.icons.PixelIcon as Icon
 data class SearchState(
     val query: String = "",
     val category: FileCategory? = null,
-    /** Only inside the folder the search was opened from. */
     val onlyFolder: Boolean = false,
     val searching: Boolean = false,
-    /** null = nothing searched yet. */
+    /** null before the first search. */
     val results: List<FileItem>? = null,
     val selection: Set<String> = emptySet(),
 ) {
@@ -140,11 +139,10 @@ class SearchViewModel(application: Application, private val folder: File?) : And
         }
     }
 
-    /** Ignored if the search changed meanwhile. */
     private fun show(asked: SearchState, results: List<FileItem>, searching: Boolean) = _state.update { now ->
         if (now.query != asked.query || now.category != asked.category || now.onlyFolder != asked.onlyFolder) return@update now
         val paths = results.mapTo(HashSet()) { it.path }
-        // While results are still coming, a selected file may just not have been found again yet.
+        // Don't drop the selection while results are still coming in.
         val selection = if (searching) now.selection else now.selection.filterTo(HashSet()) { it in paths }
         now.copy(results = results, searching = searching, selection = selection)
     }
@@ -166,7 +164,7 @@ class SearchViewModel(application: Application, private val folder: File?) : And
     }
 }
 
-/** [folder] null = the whole phone. */
+/** Searches everywhere if [folder] is null. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
@@ -180,7 +178,7 @@ fun SearchScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = remember { FocusRequester() }
-    // Only when it opens; not again after coming back from a file.
+    // only the first time, not when coming back from a file
     var focused by rememberSaveable { mutableStateOf(false) }
     val selecting = state.selection.isNotEmpty()
 
@@ -242,7 +240,7 @@ fun SearchScreen(
                 FileCategory.entries.filter { it != FileCategory.OTHER }.forEach { category ->
                     FilterChip(
                         selected = state.category == category,
-                        // Tapping the active one removes the filter.
+                        // tap again to clear it
                         onClick = { viewModel.setCategory(if (state.category == category) null else category) },
                         label = { Text(category.label) },
                     )

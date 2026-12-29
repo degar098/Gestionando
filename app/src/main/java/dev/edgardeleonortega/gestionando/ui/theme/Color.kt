@@ -2,12 +2,12 @@ package dev.edgardeleonortega.gestionando.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Palette taken from the pixel icons and the app icon.
+// Taken from the pixel icons.
 
-/** Same black as the icon outlines. */
+/** Outline color of the icons. */
 val Ink = Color(0xFF1B1B1F)
 
-// Light: cream "paper" with dark ink, navy and yellow.
+// Light ("paper")
 val PaperBackground = Color(0xFFFBF6EA)
 val PaperLowest = Color(0xFFFFFDF7)
 val PaperLow = Color(0xFFF7F0E1)
@@ -17,7 +17,7 @@ val PaperHighest = Color(0xFFE1D4B6)
 val PaperInkSoft = Color(0xFF5A5446)
 val PaperLine = Color(0xFFD6CAAE)
 
-// Dark: navy "night" (the icon background) with yellow and sky blue.
+// Dark ("night")
 val NightBackground = Color(0xFF1A1D2E)
 val NightLowest = Color(0xFF141624)
 val NightLow = Color(0xFF1F2338)
@@ -29,7 +29,7 @@ val NightTextSoft = Color(0xFFA9AFC7)
 val NightLine = Color(0xFF4A5378)
 val NightLineSoft = Color(0xFF2F3654)
 
-// Accents, from the icons.
+// Accents
 val Navy = Color(0xFF2D3557)
 val Yellow = Color(0xFFF6C445)
 val YellowLight = Color(0xFFFFE68F)

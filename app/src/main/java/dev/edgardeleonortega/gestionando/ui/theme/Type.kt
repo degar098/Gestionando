@@ -4,16 +4,14 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 
-/** Document content (TXT, cells...) stays on the system font; it's easier for long reading. */
 val ReadingFontFamily: FontFamily = FontFamily.Default
 
-/** App-wide text styles in the font chosen in Settings. */
 fun typographyFor(font: UiFont): Typography {
     val base = Typography()
     if (font == UiFont.SYSTEM) return base
     val family = font.family
     val scale = font.scale
-    // Line height grows slower than the font so lists and buttons don't stretch.
+    // Scaling this 1:1 makes lists and buttons too tall.
     val lineScale = if (scale > 1f) 1f + (scale - 1f) * 0.6f else scale
     fun TextStyle.withFont() = copy(
         fontFamily = family,

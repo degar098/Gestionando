@@ -9,7 +9,7 @@ import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import java.util.Locale
 
-/** [tag] null = follow the phone. */
+/** [tag] is null to follow the phone. */
 enum class AppLanguage(val tag: String?, val nativeName: String) {
     SYSTEM(null, ""),
     SPANISH("es", "Español"),
@@ -21,10 +21,7 @@ enum class AppLanguage(val tag: String?, val nativeName: String) {
     JAPANESE("ja", "日本語"),
 }
 
-/**
- * Language picked in Settings. Applied by wrapping each activity's context (attachBaseContext)
- * and the context [tr] uses outside screens.
- */
+/** In-app language. Wraps the context of each activity, plus the one used by [tr]. */
 object AppLocale {
     private const val PREFS = "app_language"
     private const val KEY = "language"
@@ -34,18 +31,16 @@ object AppLocale {
         return AppLanguage.entries.firstOrNull { it.name == name } ?: AppLanguage.SYSTEM
     }
 
-    /** Recreates the activity so it shows the new language. */
     fun change(activity: Activity, language: AppLanguage) {
         activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, language.name).commit()
         L10n.init(activity.applicationContext)
         activity.recreate()
     }
 
-    /** Unchanged when following the phone. */
     fun wrap(base: Context): Context {
         val language = current(base)
         val locale = language.tag?.let(Locale::forLanguageTag) ?: systemLocale()
-        // Dates, numbers and sorting follow it too.
+        // also affects dates and sorting
         Locale.setDefault(locale)
         if (language == AppLanguage.SYSTEM) return base
         val config = Configuration(base.resources.configuration)
@@ -56,7 +51,7 @@ object AppLocale {
     fun systemLocale(): Locale = Resources.getSystem().configuration.locales[0] ?: Locale.getDefault()
 }
 
-/** Context for strings built outside screens (errors, notifications...). */
+/** For strings built outside a screen (errors, notifications). */
 object L10n {
     @Volatile
     private var context: Context? = null
@@ -67,12 +62,14 @@ object L10n {
 
     internal val resources: Resources
         get() = checkNotNull(context) { "L10n.init() was not called" }.resources
+
+    /** Unit tests replace this, they don't have Android resources. */
+    internal var getText: (id: Int, args: Array<out Any>) -> String = { id, args -> resources.getString(id, *args) }
 }
 
-/** Like getString, but usable anywhere. */
-fun tr(@StringRes id: Int, vararg args: Any): String = L10n.resources.getString(id, *args)
+/** getString() for code without a context. */
+fun tr(@StringRes id: Int, vararg args: Any): String = L10n.getText(id, args)
 
-/** [count] is also passed as the first format arg when there are no others. */
 fun trPlural(@PluralsRes id: Int, count: Int, vararg args: Any): String =
     if (args.isEmpty()) L10n.resources.getQuantityString(id, count, count)
     else L10n.resources.getQuantityString(id, count, *args)

@@ -4,7 +4,6 @@ import java.io.File
 import java.text.Normalizer
 import java.util.Locale
 
-/** Search by name: ignores case and accents, and the words can go in any order. */
 object FileSearch {
 
     const val MAX_RESULTS = 500
@@ -12,7 +11,7 @@ object FileSearch {
     private val COMBINING_MARKS = Regex("\\p{Mn}+")
     private val WHITESPACE = Regex("\\s+")
 
-    /** "Crónica de una Muerte" -> "cronica de una muerte" (ñ becomes n). */
+    /** "Crónica" -> "cronica" */
     fun normalize(text: String): String =
         Normalizer.normalize(text, Normalizer.Form.NFD).replace(COMBINING_MARKS, "").lowercase(Locale.ROOT)
 
@@ -23,7 +22,7 @@ object FileSearch {
         return words.all { it in normalized }
     }
 
-    /** Calls [onResults] as matches appear, with the full list so far. */
+    /** [onResults] gets the full list so far each time. */
     suspend fun search(
         roots: List<File>,
         query: String,

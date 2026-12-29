@@ -88,7 +88,7 @@ import dev.edgardeleonortega.gestionando.ui.icons.PixelIcon as Icon
 @Composable
 fun FilesScreen(
     onOpenCategory: (FileCategory) -> Unit,
-    /** null = everywhere. */
+    /** null searches everywhere. */
     onSearch: (File?) -> Unit,
     viewModel: FilesViewModel = viewModel(factory = FilesViewModel.Factory),
 ) {
@@ -188,7 +188,6 @@ fun FilesScreen(
     }
 }
 
-/** Remembers the scroll position of each folder, so going back lands where you were. */
 @Composable
 private fun DirectoryContent(
     dir: File,
@@ -334,7 +333,7 @@ private fun HomeContent(
     onOpenCategory: (FileCategory) -> Unit,
 ) {
     val fullWidth: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
-    // Favorites on an SD card that isn't in stay saved, just not shown.
+    // Could be on an SD card that isn't inserted right now.
     val folders = remember(favorites, state.volumes) { favorites.map(::File).filter { it.isDirectory } }
     LazyVerticalGrid(
         columns = GridCells.Fixed(HOME_COLUMNS),
@@ -342,7 +341,6 @@ private fun HomeContent(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // One card per volume (internal, plus the SD card if present).
         items(state.volumes, key = { "volume:" + it.root.absolutePath }, span = { GridItemSpan(maxLineSpan) }) { volume ->
             StorageCard(volume, onClick = { onOpen(volume.root) })
         }
@@ -365,7 +363,7 @@ private fun HomeContent(
     }
 }
 
-/** The full name of APKs doesn't fit in a third of the screen. */
+/** The full label doesn't fit in the tile. */
 private fun FileCategory.shortLabel(): String = if (this == FileCategory.APK) "APK" else label
 
 @Composable
@@ -401,7 +399,7 @@ private fun StorageCard(volume: StorageVolumeInfo, onClick: () -> Unit) {
     }
 }
 
-/** Block storage bar, like a game health bar: green, yellow past 75%, red past 90%. */
+/** Storage bar made of blocks. Turns yellow at 75% and red at 90%. */
 @Composable
 private fun BlockBar(fraction: Float, modifier: Modifier = Modifier, blocks: Int = 16) {
     val empty = MaterialTheme.colorScheme.surfaceVariant
@@ -457,7 +455,7 @@ private fun HomeSectionTitle(text: String) {
     )
 }
 
-/** Keyed on the system folder name, not the translated label. */
+/** Uses the real folder name, labels are translated. */
 private fun shortcutIcon(dir: File): ImageVector = when (dir.name) {
     Environment.DIRECTORY_DOWNLOADS -> PixelIcons.Download
     Environment.DIRECTORY_DOCUMENTS -> PixelIcons.Document
@@ -472,7 +470,6 @@ private fun shortcutIcon(dir: File): ImageVector = when (dir.name) {
 private fun PathBar(state: FilesUiState, onGoTo: (File) -> Unit, onHome: () -> Unit) {
     val dir = state.currentDir ?: return
     val volume = state.currentVolume
-    // Path segments from the volume root.
     val parts = remember(dir, volume) {
         generateSequence(dir) { it.parentFile }
             .takeWhile { volume == null || it.absolutePath.length >= volume.root.absolutePath.length }

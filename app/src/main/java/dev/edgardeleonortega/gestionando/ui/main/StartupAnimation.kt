@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import dev.edgardeleonortega.gestionando.R
 import kotlin.math.floor
 
-// Timeline in milliseconds, 1.5 s in total, like LeemosTodos and TeLoAnoto.
+// All times in ms.
 private const val TOTAL_MS = 1_500f
 private const val BACK_MS = 220f
 private const val DROP_MS = 280f
@@ -38,16 +38,16 @@ private const val FILE_GAP_MS = 140f
 private const val STARS_MS = 1_120f
 private const val FADE_OUT_MS = 1_300f
 
-/** When a fall touches the ground, as a part of [DROP_MS]. */
+/** Fraction of [DROP_MS] at which it hits the ground. */
 private const val LANDING = 0.7f
 
-/** How long the cabinet stays pushed down when a file lands in it. */
+/** The cabinet sinks a bit each time a file lands. */
 private const val BUMP_MS = 50f
 
-/** Icon pixels each object falls from. */
+/** In icon pixels. */
 private const val DROP_PIXELS = 10
 
-/** Back to front, the order they fall into the cabinet. */
+/** Drawing order, from back to front. */
 private val FILES = listOf(
     R.drawable.splash_file_blue,
     R.drawable.splash_file_red,
@@ -55,16 +55,15 @@ private val FILES = listOf(
     R.drawable.splash_file_paper,
 )
 
-// Shown like the Android 12 launch screen: 288 dp, cropped to a 192 dp circle. The layers are 108
-// units wide, like any adaptive icon, and each pixel of the cabinet takes 1.8.
+// Same size as the Android 12 splash: 288 dp with a 192 dp circle visible. Each icon pixel is
+// 1.8 units in a 108 unit layer.
 private val LAYER_SIZE = 288.dp
 private val CIRCLE_SIZE = 192.dp
 private const val UNITS_PER_ICON_PIXEL = 1.8f / 108f
 
 /**
- * The launch screen: the filing cabinet drops in, three folders and a sheet of paper fall into it
- * one by one, the stars blink in and the screen fades into the app. Moves in whole icon pixels, to
- * match the pixel art. Calls [onFinished] at the end; touches are blocked until then.
+ * Splash animation: the cabinet drops in, then the files fall into it. Everything moves in whole
+ * icon pixels so it doesn't break the pixel art look.
  */
 @Composable
 fun StartupAnimation(onFinished: () -> Unit) {
@@ -88,7 +87,6 @@ fun StartupAnimation(onFinished: () -> Unit) {
             modifier = Modifier
                 .size(CIRCLE_SIZE)
                 .graphicsLayer {
-                    // Pops in slightly larger, then settles.
                     val p = phase(time.value, 0f, BACK_MS)
                     val scale = 0.7f + 0.3f * easeOutBack(p)
                     scaleX = scale
@@ -99,7 +97,7 @@ fun StartupAnimation(onFinished: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Layer(R.drawable.splash_back)
-            // Behind the cabinet, which hides their lower part.
+            // drawn first so the cabinet covers their lower half
             FILES.forEachIndexed { index, file ->
                 Layer(file, Modifier.falling({ time.value }, fileStart(index), pixel, index))
             }
@@ -107,7 +105,7 @@ fun StartupAnimation(onFinished: () -> Unit) {
             Layer(
                 R.drawable.splash_stars,
                 Modifier.graphicsLayer {
-                    // Two quick blinks, then stays on.
+                    // blinks once before staying on
                     val t = time.value - STARS_MS
                     alpha = if (t < 0f || t in 60f..110f) 0f else 1f
                 },
@@ -128,8 +126,8 @@ private fun Layer(drawable: Int, modifier: Modifier = Modifier) {
 private fun fileStart(index: Int): Float = FIRST_FILE_MS + index * FILE_GAP_MS
 
 /**
- * Hidden until [start], then drops into place. The cabinet, and the files already inside, go down
- * one pixel each time another file lands; [index] is the file's own position, null for the cabinet.
+ * Drops the layer into place at [start]. The cabinet ([index] null) and the files already inside
+ * go down one pixel when another one lands.
  */
 private fun Modifier.falling(time: () -> Float, start: Float, pixel: Float, index: Int? = null) = graphicsLayer {
     val now = time()
@@ -142,22 +140,19 @@ private fun Modifier.falling(time: () -> Float, start: Float, pixel: Float, inde
     translationY = ((if (pushed) 1f else 0f) - dropPixels(p)) * pixel
 }
 
-/** 0 before [start], 1 after [start] + [length], linear in between. */
+/** Progress from 0 to 1. */
 private fun phase(time: Float, start: Float, length: Float): Float =
     ((time - start) / length).coerceIn(0f, 1f)
 
-/**
- * Height above its resting place, in whole icon pixels: falls faster and faster, lands, hops one
- * pixel and settles.
- */
+/** Height in icon pixels: falls, bounces one pixel and stops. */
 private fun dropPixels(p: Float): Float {
     val height = when {
         p < LANDING -> {
             val f = p / LANDING
             DROP_PIXELS * (1f - f * f)
         }
-        p < 0.85f -> (p - LANDING) / 0.15f // up one pixel
-        else -> 1f - (p - 0.85f) / 0.15f // and back down
+        p < 0.85f -> (p - LANDING) / 0.15f // bounce up
+        else -> 1f - (p - 0.85f) / 0.15f // and down
     }
     return floor(height + 0.5f)
 }

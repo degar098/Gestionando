@@ -105,15 +105,15 @@ private object Routes {
 }
 
 /**
- * The whole app: asks for access first, then the screens. The running operation, its result and
- * the messages are shown here, so they're visible from any screen.
+ * Permission screen first, then the tabs. Progress, results and messages are shown here so they
+ * work from any screen.
  */
 @Composable
 fun AppRoot() {
     val context = LocalContext.current
     val container = remember { context.appContainer() }
     var hasAccess by remember { mutableStateOf(StorageAccess.hasAllFilesAccess(context)) }
-    // Coming back from Settings: check again.
+    // the user may be coming back from Settings
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { hasAccess = StorageAccess.hasAllFilesAccess(context) }
 
     if (!hasAccess) {
@@ -142,7 +142,6 @@ fun AppRoot() {
     }
     AskNotificationsOnce()
 
-    /** The Files tab opens it. */
     fun showFolder(folder: File?) {
         container.fileBrowserRequests.value = folder ?: return
         tab = MainTab.FILES
@@ -150,7 +149,7 @@ fun AppRoot() {
     }
 
     Scaffold(
-        // Each screen has its own top bar and handles the status bar insets.
+        // each screen handles its own insets
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
@@ -214,7 +213,6 @@ fun AppRoot() {
                 )
             }
             composable(Routes.STORAGE) {
-                // The screen has already asked for the folder; only the way back is missing.
                 StorageScreen(
                     onBack = { navController.popBackStack() },
                     onOpenFolder = {
@@ -273,7 +271,7 @@ internal fun AccessRequest(onResult: () -> Unit) {
     }
 }
 
-/** Android 13+: with the first operation, so the progress can show outside the app. Optional. */
+/** Asked with the first operation. It works without it, just no notification. */
 @Composable
 private fun AskNotificationsOnce() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
@@ -288,7 +286,6 @@ private fun AskNotificationsOnce() {
     }
 }
 
-/** Progress of the running operation (copy, move, compress...) with a cancel button. */
 @Composable
 internal fun OperationBanner(state: OperationState, onCancel: () -> Unit, atBottomEdge: Boolean) {
     val context = LocalContext.current
@@ -331,7 +328,7 @@ internal fun OperationBanner(state: OperationState, onCancel: () -> Unit, atBott
     }
 }
 
-/** For protected zips. The password is used once and never stored. */
+/** The password isn't saved anywhere. */
 @Composable
 private fun PasswordDialog(request: PasswordRequest, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var password by remember(request) { mutableStateOf("") }

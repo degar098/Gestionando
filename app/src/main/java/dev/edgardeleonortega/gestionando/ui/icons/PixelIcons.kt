@@ -7,10 +7,9 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 
 /**
- * Pixel art icons shared with LeemosTodos, on a 16 × 16 grid. Each layer is one color with a path made of
- * rectangles; the black outline goes last to cover any seams between colors.
+ * Pixel art icons, 16x16. Same set as LeemosTodos plus a few new ones.
  *
- * Generated from pixel drawings; don't edit the paths by hand.
+ * Generated from the drawings, don't edit the paths by hand.
  */
 object PixelIcons {
     val Folder: ImageVector by lazy {

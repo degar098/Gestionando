@@ -50,7 +50,6 @@ internal fun countLabel(n: Int) = trPlural(R.plurals.items, n)
 internal fun formatDate(millis: Long): String =
     DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(millis))
 
-/** Tappable card with a hard border (pixel art style). */
 @Composable
 internal fun PixelCard(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
@@ -102,7 +101,7 @@ internal fun OptionRow(icon: ImageVector, text: String, onClick: () -> Unit) {
     }
 }
 
-/** [onConfirm] returns the error to show, or null on success. */
+/** [onConfirm] returns an error message, or null if it worked. */
 @Composable
 internal fun NameDialog(
     title: String,

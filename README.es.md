@@ -87,6 +87,8 @@ app/src/main/java/dev/edgardeleonortega/gestionando/
 1. Clona el repositorio y ábrelo en una versión reciente de Android Studio (AGP 9 necesita JDK 17 o más nuevo).
 2. Deja que Gradle sincronice y ejecuta la configuración `app` en un teléfono o emulador con Android 8.0 o más nuevo.
 
+Las pruebas unitarias cubren las operaciones con archivos, la extracción, la papelera, la búsqueda y los duplicados. No necesitan teléfono: `./gradlew testDebugUnitTest`.
+
 Las versiones release se firman con la clave indicada en un archivo `keystore.properties` en la raíz del proyecto (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), que nunca se sube. Sin él, usan la clave debug.
 
 ## Permisos

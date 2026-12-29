@@ -90,7 +90,7 @@ class DuplicatesViewModel(application: Application) : AndroidViewModel(applicati
 
     init {
         scan()
-        // Files trashed from here (or elsewhere) leave the list without reading everything again.
+        // Something was deleted: update the list without scanning again.
         viewModelScope.launch { container.changes.collectLatest { dropMissing() } }
     }
 
@@ -112,12 +112,12 @@ class DuplicatesViewModel(application: Application) : AndroidViewModel(applicati
         }
         val paths = groups.flatMapTo(HashSet()) { group -> group.files.map { it.path } }
         _state.update { now ->
-            // A new scan may have replaced the list meanwhile.
+            // the list may have changed since
             if (now.groups !== before) now else now.copy(groups = groups, selection = now.selection.filterTo(HashSet()) { it in paths })
         }
     }
 
-    /** One copy of each file always stays: the last one can't be selected. */
+    /** Doesn't allow selecting every copy of a file. */
     fun toggle(group: DuplicateGroup, item: FileItem) {
         val selection = _state.value.selection
         if (item.path !in selection && group.files.count { it.path !in selection } == 1) {
@@ -127,7 +127,7 @@ class DuplicatesViewModel(application: Application) : AndroidViewModel(applicati
         _state.update { it.copy(selection = if (item.path in selection) selection - item.path else selection + item.path) }
     }
 
-    /** All but the first of each group: WhatsApp's copies before the user's own files, and newer before older. */
+    /** Selects all but the first one of each group, see [DuplicateFinder.keepOrder]. */
     fun selectCopies() = _state.update { s ->
         s.copy(selection = s.groups.flatMapTo(HashSet()) { group -> group.files.drop(1).map { it.path } })
     }

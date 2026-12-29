@@ -6,30 +6,26 @@ import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 
-/** Files with exactly the same content. The first one is the one to keep (see [DuplicateFinder.keepOrder]). */
+/** Files with the same content, the one to keep goes first. */
 data class DuplicateGroup(val size: Long, val files: List<FileItem>) {
-    /** What deleting every copy but one would free. */
     val wasted: Long get() = size * (files.size - 1)
 }
 
-/** [total] 0 = still listing files. */
+/** [total] is 0 while still listing files. */
 data class DuplicateProgress(val done: Int, val total: Int)
 
-/**
- * Finds identical files without reading everything: same size first, then same first 64 KB, and
- * only then a SHA-256 of the whole content.
- */
+/** Compares by size first, then the first 64 KB, and only hashes the whole file if those match. */
 object DuplicateFinder {
 
     private const val HEAD_BYTES = 64 * 1024
     private const val BUFFER = 256 * 1024
 
-    /** WhatsApp and WhatsApp Business, in their current folder and the one before Android 11. */
+    /** Current folders and the ones used before Android 11. */
     private val WHATSAPP = listOf("/Android/media/com.whatsapp", "/WhatsApp/Media/", "/WhatsApp Business/Media/")
 
     /**
-     * Which copy is worth keeping, best first: the user's own folders, then what WhatsApp received,
-     * then what WhatsApp kept of something sent. The oldest wins among equals.
+     * Which copy to keep: the user's own folders first, then WhatsApp received, then WhatsApp sent.
+     * Oldest first if they tie.
      */
     val keepOrder: Comparator<FileItem> = compareBy<FileItem> { item ->
         when {
@@ -43,7 +39,6 @@ object DuplicateFinder {
         val bySize = HashMap<Long, MutableList<File>>()
         var listed = 0
         for (root in roots) {
-            // Hidden folders and other apps' private data are left alone.
             FileOps.walk(root, enter = { it == root || !skip(it) }) { file ->
                 if (!file.isFile || file.name.startsWith(".")) return@walk
                 val size = file.length()
@@ -77,7 +72,7 @@ object DuplicateFinder {
     private fun skip(dir: File): Boolean =
         dir.name.startsWith(".") || FileCatalog.APP_DATA.any { dir.absolutePath.endsWith(it.trimEnd('/')) }
 
-    /** Of the first [limit] bytes. Null if the file can't be read. */
+    /** SHA-256 of the first [limit] bytes, or null if it can't be read. */
     private suspend fun hash(file: File, limit: Long): String? {
         val digest = MessageDigest.getInstance("SHA-256")
         try {

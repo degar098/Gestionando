@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+: nothing leaves the device. Favorites and
-     settings stay local, both for cloud backups and for device-to-device transfers. -->
+<!-- Android 12+. No cloud backups or device transfers. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" path="." />

@@ -10,9 +10,8 @@ import androidx.compose.ui.text.font.FontWeight
 import dev.edgardeleonortega.gestionando.R
 
 /**
- * Interface fonts (not used for document content). [scale] evens out visual size: VT323 and
- * Jacquard run small and Silkscreen runs wide. All under the SIL OFL (assets/licenses).
- * Glyphs a font lacks (Chinese, Japanese) fall back to the system font.
+ * Fonts available in Settings, all under the OFL (see assets/licenses). [scale] is there because
+ * VT323 and Jacquard look small next to the rest, and Silkscreen is very wide.
  */
 enum class UiFont(val displayName: String?, val scale: Float, familyProvider: () -> FontFamily) {
     SYSTEM(null, 1f, { FontFamily.Default }),
@@ -37,7 +36,6 @@ enum class UiFont(val displayName: String?, val scale: Float, familyProvider: ()
     val family: FontFamily by lazy(familyProvider)
 }
 
-/** Changing it redraws the whole app immediately. */
 object UiFontPrefs {
     private const val PREFS = "app_appearance"
     private const val KEY = "ui_font"

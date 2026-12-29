@@ -34,7 +34,6 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withContext
 import dev.edgardeleonortega.gestionando.ui.icons.PixelIcon as Icon
 
-/** Tools to free up space. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CleanupScreen(onOpenAnalysis: () -> Unit, onOpenDuplicates: () -> Unit, onOpenTrash: () -> Unit) {

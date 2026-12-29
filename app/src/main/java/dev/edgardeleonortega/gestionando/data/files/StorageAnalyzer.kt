@@ -9,11 +9,9 @@ data class StorageReport(
     val root: File,
     val totalBytes: Long,
     val freeBytes: Long,
-    /** Only files we could read, by category. */
     val byCategory: Map<FileCategory, Long>,
     val countByCategory: Map<FileCategory, Int>,
     val largestFiles: List<FileItem>,
-    /** Top-level folders, largest first. */
     val largestFolders: List<Pair<File, Long>>,
     val trashBytes: Long,
     val scannedFiles: Int,
@@ -21,7 +19,7 @@ data class StorageReport(
     val usedBytes: Long get() = (totalBytes - freeBytes).coerceAtLeast(0)
     val scannedBytes: Long get() = byCategory.values.sum() + trashBytes
 
-    /** Space used outside visible files: system, apps and their private data. */
+    /** Whatever we can't see: system, apps and their data. */
     val systemBytes: Long get() = (usedBytes - scannedBytes).coerceAtLeast(0)
 }
 
@@ -55,7 +53,7 @@ object StorageAnalyzer {
                 topSize += size
                 scanned++
                 if (top == trashDir) {
-                    // Only trashed content; the trash's own .info files don't count.
+                    // don't count our own .info files
                     if (f.absolutePath.startsWith(trashFiles)) trashBytes += size
                 } else {
                     val category = FileCategory.of(f.name)

@@ -18,26 +18,24 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import java.io.File
 
-/** Copied or cut files waiting for "Paste here". */
 data class FileClipboard(val files: List<File>, val cut: Boolean)
 
-/** Manual DI: the shared objects are created here. */
+/** Manual DI, no Hilt: everything shared lives here. */
 class AppContainer(private val context: Context) {
-    /** Outlives screens, so operations keep going when they close. */
+    /** Not tied to any screen, so a copy keeps going if you leave. */
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     val settings = SettingsStore(context)
     val catalog = FileCatalog(context)
 
-    /** Shared, so files copied from a category or a search can be pasted in any folder. */
     val clipboard = MutableStateFlow<FileClipboard?>(null)
 
-    /** Asks the Files tab to open a folder (from storage analysis, search, "Show in folder"...). */
+    /** Folder the Files tab should jump to (from search, storage analysis...). */
     val fileBrowserRequests = MutableStateFlow<File?>(null)
 
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
 
-    /** Short notices, shown at the bottom of whichever screen is open. */
+    /** Snackbar texts, shown by AppRoot. */
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
     fun message(text: String) {
@@ -46,10 +44,10 @@ class AppContainer(private val context: Context) {
 
     private val _changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    /** Something on disk changed: lists reload. */
+    /** Something changed on disk, lists should reload. */
     val changes: SharedFlow<Unit> = _changes.asSharedFlow()
 
-    /** Also tells Android, so its file index and the gallery and music apps catch up. */
+    /** Also rescans the files so the gallery and MediaStore notice. */
     fun notifyChanged(files: List<File>) {
         _changes.tryEmit(Unit)
         if (files.isEmpty()) return

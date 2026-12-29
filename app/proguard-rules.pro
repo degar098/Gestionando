@@ -1,8 +1,5 @@
-# R8 rules for Gestionando (release builds).
-#
-# The libraries bring their own rules (libarchive keeps its JNI classes). Add one here only for
-# code reached by reflection or JNI.
+# libarchive and the AndroidX libraries already include their own rules.
 
-# Readable stack traces in Play Console crash reports (upload the mapping file with each release).
+# Keep line numbers for the crash reports in Play Console.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile

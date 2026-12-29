@@ -13,10 +13,9 @@ import dev.edgardeleonortega.gestionando.ReceiveActivity
 import dev.edgardeleonortega.gestionando.i18n.tr
 import java.io.File
 
-/** Opens and shares files with other apps, through FileProvider. */
 object FileIntents {
 
-    /** Types Android doesn't know by extension; comics and books open straight in a reader. */
+    /** Android doesn't know these extensions. */
     private val EXTRA_TYPES = mapOf(
         "cbr" to "application/vnd.comicbook-rar",
         "cbz" to "application/vnd.comicbook+zip",
@@ -38,14 +37,11 @@ object FileIntents {
         return EXTRA_TYPES[extension] ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "*/*"
     }
 
-    /**
-     * Uses the default app for the type (Android asks if there's none), or always asks with
-     * [choose]. Returns false if no app can handle it.
-     */
+    /** Returns false if there's no app for this file. */
     fun open(context: Context, file: File, choose: Boolean = false): Boolean = try {
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(contentUri(context, file), mimeType(file))
-            // Write access too, so an editor can save the document back.
+            // write access so editors can save changes
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         val target = if (choose) Intent.createChooser(intent, tr(R.string.open_with)) else intent
         context.startActivity(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -53,9 +49,9 @@ object FileIntents {
     } catch (e: ActivityNotFoundException) {
         false
     } catch (e: IllegalArgumentException) {
-        false // outside the shareable paths
+        false // path not covered by file_paths.xml
     } catch (e: SecurityException) {
-        false // the default app doesn't accept calls from others
+        false // some default apps aren't exported
     }
 
     fun share(context: Context, files: List<File>): Boolean {
@@ -79,11 +75,11 @@ object FileIntents {
         } else {
             Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
         }.setType(type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        // ClipData so the read grant reaches the receiving app for every file.
+        // ClipData is what gives the other app read permission for every file.
         intent.clipData = ClipData.newRawUri(null, uris.first()).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
         return try {
             val chooser = Intent.createChooser(intent, tr(R.string.share))
-                // Not to ourselves: that's what copying is for.
+                // hide ourselves from the share menu
                 .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context, ReceiveActivity::class.java)))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(chooser)

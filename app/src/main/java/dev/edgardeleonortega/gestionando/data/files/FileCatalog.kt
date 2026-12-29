@@ -8,10 +8,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/**
- * Files by type and recent files, from the index Android keeps (MediaStore). Instant even with
- * hundreds of gigabytes, where walking every folder would take a while.
- */
+/** Categories and recents. Uses MediaStore because walking the whole storage takes too long. */
 class FileCatalog(private val context: Context) {
 
     suspend fun byCategory(category: FileCategory): List<FileItem> {
@@ -24,11 +21,10 @@ class FileCatalog(private val context: Context) {
         )
     }
 
-    /** Newest first. */
     suspend fun recent(limit: Int = MAX_RECENT): List<FileItem> =
         query(selection = null, args = null, limit = limit).sortedByDescending { it.lastModified }
 
-    @Suppress("DEPRECATION") // DATA: with all-files access, real paths are what we need.
+    @Suppress("DEPRECATION") // we have all-files access, so paths are fine
     private suspend fun query(selection: String?, args: Array<String>?, limit: Int): List<FileItem> = withContext(Dispatchers.IO) {
         val items = mutableListOf<FileItem>()
         context.contentResolver.query(
@@ -41,10 +37,10 @@ class FileCatalog(private val context: Context) {
             while (items.size < limit && cursor.moveToNext()) {
                 currentCoroutineContext().ensureActive()
                 val path = cursor.getString(0) ?: continue
-                // Hidden files, and anything inside a hidden folder (the trash included).
+                // Skips hidden files and anything inside a hidden folder, like the trash.
                 if (path.contains("/.") || APP_DATA.any { path.contains(it) }) continue
                 val file = File(path)
-                // The index also lists folders, and can be a moment behind the disk.
+                // MediaStore also returns folders and files that are already gone.
                 if (file.isFile) items += FileItem.of(file)
             }
         }
@@ -55,7 +51,6 @@ class FileCatalog(private val context: Context) {
         private const val PATH = "_data"
         const val MAX_RECENT = 200
 
-        /** Private to each app; not the user's files. */
         val APP_DATA = listOf("/Android/data/", "/Android/obb/")
     }
 }

@@ -21,7 +21,7 @@ class GestionandoApp : Application() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        // Follow the phone language if the user changes it while the app is in "system" mode.
+        // the phone's language may have changed
         L10n.init(this)
     }
 }

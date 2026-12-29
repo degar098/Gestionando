@@ -17,28 +17,20 @@ import java.io.File
 
 data class OperationState(val title: String, val progress: Progress?)
 
-/** Emitted when an operation ends, to refresh the folder and show a message. */
 data class OperationResult(
     val message: String,
     val success: Boolean,
     val changed: List<File>,
-    /** Set when an extraction stopped because the archive needs a password. */
     val passwordRequest: PasswordRequest? = null,
 )
 
-/** [wrong]: a password was already tried and didn't work. */
 data class PasswordRequest(val archive: File, val here: Boolean, val wrong: Boolean)
 
-/**
- * Runs long operations (copy, move, trash, compress, extract...) one at a time outside the
- * screens, so they keep going when you switch tabs. The current one can be cancelled.
- */
+/** Runs copies, moves, zips, etc. outside the screens, one at a time. */
 class FileOperationsManager(
     private val scope: CoroutineScope,
     val trash: Trash,
-    /** Non-zip formats (RAR, 7z, TAR...) and zips with a password. */
     private val archiveExtractor: suspend (archive: File, destination: File, password: String?, onProgress: ProgressListener) -> Unit,
-    /** Tells Android about new or deleted files so the gallery updates. */
     private val onFilesChanged: (List<File>) -> Unit = {},
 ) {
     private val _state = MutableStateFlow<OperationState?>(null)
@@ -73,14 +65,13 @@ class FileOperationsManager(
         }
     }
 
-    /** Files shared from another app. */
     fun save(items: List<IncomingFile>, destination: File) =
         run(tr(R.string.op_saving, count(items.size)), changed = emptyList()) { progress ->
             val saved = mutableListOf<File>()
             try {
                 FileOps.save(items, destination, progress) { saved += it }
             } finally {
-                // With their final names, and also the ones completed before an error.
+                // Runs on errors too: some files may already be saved.
                 onFilesChanged(saved)
             }
             trPlural(R.plurals.result_saved, saved.size)
@@ -103,10 +94,9 @@ class FileOperationsManager(
         }
 
     /**
-     * [here] = into the archive's own folder, otherwise into a new folder named after it.
+     * With [here] it extracts next to the archive, otherwise into a new folder.
      *
-     * Everything is extracted into a hidden folder first and then moved into place: a failure
-     * leaves nothing behind, and existing files are never overwritten (they get a number).
+     * Goes to a hidden folder first so a failed extraction doesn't leave files all over the place.
      */
     fun extract(archive: File, here: Boolean, password: String? = null): Boolean {
         val parent = archive.parentFile ?: return false
@@ -128,7 +118,7 @@ class FileOperationsManager(
                     tr(R.string.result_extracted, parent.name)
                 } else {
                     val target = FileOps.extractionFolderFor(archive)
-                    // "Photos.zip" that only holds a "Photos" folder: don't nest it twice.
+                    // Avoid Photos/Photos when the zip only has that folder.
                     val only = staging.listFiles()?.singleOrNull()?.takeIf { it.isDirectory && it.name == target.name }
                     if (!(only ?: staging).renameTo(target)) {
                         throw FileOperationException(tr(R.string.err_create_named, target.name))
@@ -159,7 +149,6 @@ class FileOperationsManager(
         tr(R.string.result_trash_emptied)
     }
 
-    /** Runs at app start. */
     fun purgeOldTrash() {
         scope.launch { runCatching { trash.purgeOlderThan(Trash.RETENTION_DAYS) } }
     }
@@ -190,8 +179,7 @@ class FileOperationsManager(
             }
             _state.value = null
             runCatching { onFilesChanged(changed) }
-            // tryEmit: after cancellation emit() can't suspend anymore and the result would be
-            // lost.
+            // emit() would throw here if the job was cancelled
             _results.tryEmit(result)
         }
         return true

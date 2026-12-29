@@ -49,8 +49,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Destination picker for "Move to...", "Copy to..." and files shared from other apps. Starts at [start], or at the root: straight
- * into internal storage if it's the only volume, otherwise the volume list.
+ * Folder picker used to move, copy and save shared files. Skips the volume list if there's only
+ * internal storage.
  */
 @Composable
 internal fun FolderPickerDialog(
@@ -81,7 +81,7 @@ internal fun FolderPickerDialog(
     }
 
     val current = dir
-    // A folder can't go inside itself, and moving into the same folder is a no-op.
+    // can't move a folder into itself or to where it already is
     val invalid = current != null && sources.any { src ->
         src.isDirectory && (current.canonicalPath + File.separator).startsWith(src.canonicalPath + File.separator)
     }
@@ -153,7 +153,6 @@ internal fun FolderPickerDialog(
                     } else {
                         LazyColumn {
                             items(folders, key = { it.absolutePath }) { folder ->
-                                // Folders being moved can't be opened as a destination.
                                 val isSource = sources.any { it.absolutePath == folder.absolutePath }
                                 ListItem(
                                     modifier = if (isSource) Modifier else Modifier.clickable { dir = folder },
@@ -214,7 +213,6 @@ internal fun FolderPickerDialog(
             onDismiss = { newFolder = false },
             onConfirm = { name ->
                 try {
-                    // Open the new folder so things can be moved straight into it.
                     dir = FileOps.createFolder(current, name)
                     reloadKey++
                     newFolder = false

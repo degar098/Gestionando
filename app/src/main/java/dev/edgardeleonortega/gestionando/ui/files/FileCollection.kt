@@ -46,7 +46,7 @@ import dev.edgardeleonortega.gestionando.ui.common.formatDate
 import dev.edgardeleonortega.gestionando.ui.icons.PixelIcons
 import dev.edgardeleonortega.gestionando.ui.icons.PixelIcon as Icon
 
-/** The files of any screen, as a list or a grid. */
+/** List or grid of files, used by every screen. */
 @Composable
 fun FileCollection(
     items: List<FileItem>,
@@ -56,14 +56,13 @@ fun FileCollection(
     onLongClick: (FileItem) -> Unit,
     modifier: Modifier = Modifier,
     favorites: List<String> = emptyList(),
-    /** Shows each file's folder, for lists that mix several. */
+    /** For lists that mix files from different folders. */
     showLocation: Boolean = false,
-    /** Starts a new section when it changes from one file to the next. */
+    /** A header is added every time this value changes. */
     section: ((FileItem) -> String)? = null,
     listState: LazyListState = rememberLazyListState(),
     gridState: LazyGridState = rememberLazyGridState(),
 ) {
-    // Index of the first file of each section.
     val headers = remember(items, section) {
         if (section == null) emptyMap() else buildMap {
             var last: String? = null
